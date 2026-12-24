@@ -6,13 +6,173 @@ const state = {
   sort: 'newest',
   search: '',
   selectedFile: null,
-  activeItemId: null
+  activeItemId: null,
+  staticMode: false
 };
 
 const CATEGORIES_BY_TYPE = {
   software: ['البرمجة والتطوير', 'التصميم والمونتاج', 'أدوات النظام', 'الإنتاجية'],
   game: ['ألعاب سباق', 'ألعاب استراتيجية', 'ألعاب أكشن', 'ألعاب مستقلة']
 };
+
+const DEFAULT_STATIC_ITEMS = [
+  {
+    id: 'desert-chronicles',
+    title: 'سجلات الصحراء: النهضة',
+    type: 'game',
+    category: 'ألعاب استراتيجية',
+    version: '1.2.0',
+    platform: 'متعدد المنصات',
+    license: 'مجاني',
+    developer: 'Oasis Interactive',
+    shortDesc: 'لعبة استراتيجية وبناء حضارات تدور أحداثها في قلب الصحراء العربية القديمة.',
+    description:
+      'قم ببناء مدينتك، وإدارة الموارد المائية والتجارية، وتطوير الجيوش لحماية القوافل في عالم مفتوح غني بالتفاصيل التاريخية والموسيقى التصويرية الأصلية.',
+    coverUrl: './assets/cover_desert.svg',
+    originalFileName: 'Desert-Chronicles-v1.2.0.zip',
+    fileSize: 890000000,
+    sha256: '19aa9591a614627b218a3470770a02345cd34e30e25e11ece64061da0830da9e',
+    downloads: 27650,
+    ratingSum: 310,
+    ratingCount: 64,
+    reviews: [
+      {
+        id: 'r3',
+        author: 'سارة العلي',
+        rating: 5,
+        comment: 'فكرة عربية رائعة وتفاصيل اللعب عميقة وممتعة.',
+        createdAt: '2026-12-23T08:45:00Z'
+      }
+    ],
+    createdAt: '2026-12-23T16:20:00Z'
+  },
+  {
+    id: 'novacode-studio',
+    title: 'NovaCode Studio',
+    type: 'software',
+    category: 'البرمجة والتطوير',
+    version: '3.4.0',
+    platform: 'متعدد المنصات',
+    license: 'مفتوح المصدر',
+    developer: 'NovaLabs',
+    shortDesc: 'بيئة تطوير متكاملة سريعة وخفيفة تدعم أكثر من 40 لغة برمجة مع إكمال تلقائي ذكي.',
+    description:
+      'محرر أكواد احترافي مصمم للمطورين الباحثين عن السرعة والأداء العالي. يدعم تصحيح الأخطاء الفوري، وإدارة Git المدمجة، وتخصيص الواجهة بالكامل، مع استهلاك منخفض للذاكرة.',
+    coverUrl: './assets/cover_novacode.svg',
+    originalFileName: 'NovaCode-Studio-v3.4.0-Setup.zip',
+    fileSize: 68400000,
+    sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    downloads: 18420,
+    ratingSum: 235,
+    ratingCount: 49,
+    reviews: [
+      {
+        id: 'r1',
+        author: 'أحمد المنصور',
+        rating: 5,
+        comment: 'سريع جداً في فتح المشاريع الكبيرة وأفضل من المحررات الثقيلة.',
+        createdAt: '2026-12-20T10:15:00Z'
+      }
+    ],
+    createdAt: '2026-12-22T14:00:00Z'
+  },
+  {
+    id: 'cyberdrift-horizon',
+    title: 'CyberDrift Horizon',
+    type: 'game',
+    category: 'ألعاب سباق',
+    version: '1.8.2',
+    platform: 'Windows',
+    license: 'مجاني',
+    developer: 'Apex Indie Studio',
+    shortDesc: 'لعبة سباقات مستقبلية عالية السرعة بفيزياء قيادة دقيقة ومضامير ليلية مذهلة.',
+    description:
+      'انطلق في سباقات شوارع مستقبلية عبر 12 مدينة مختلفة مع دعم كامل لأذرع التحكم واللعب الجماعي عبر الشبكة المحلية. تتضمن 28 سيارة قابلة للتعديل بالكامل.',
+    coverUrl: './assets/cover_cyberdrift.svg',
+    originalFileName: 'CyberDrift-Horizon-v1.8.2.zip',
+    fileSize: 1450000000,
+    sha256: '7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069',
+    downloads: 34210,
+    ratingSum: 412,
+    ratingCount: 86,
+    reviews: [
+      {
+        id: 'r2',
+        author: 'كريم طارق',
+        rating: 5,
+        comment: 'الجرافيكس والتحكم ممتازان وتعمل بسلاسة على 60 إطار.',
+        createdAt: '2026-12-21T18:30:00Z'
+      }
+    ],
+    createdAt: '2026-12-21T09:30:00Z'
+  },
+  {
+    id: 'pixelforge-pro',
+    title: 'PixelForge Pro',
+    type: 'software',
+    category: 'التصميم والمونتاج',
+    version: '2.1.5',
+    platform: 'Windows',
+    license: 'تجريبي',
+    developer: 'CreativeCore',
+    shortDesc: 'استوديو متكامل لتحرير الصور وتصميم المتجهات والواجهات بدقة عالية.',
+    description:
+      'أداة شاملة للمصممين تدمج بين تحرير الصور النقطية والرسم المتجهي، مع دعم الطبقات غير المحدودة، وتصدير ملفات SVG وPSD، ومكتبة خطوط عربية مدمجة.',
+    coverUrl: './assets/cover_pixelforge.svg',
+    originalFileName: 'PixelForge-Pro-v2.1.5.exe',
+    fileSize: 215000000,
+    sha256: '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae',
+    downloads: 12890,
+    ratingSum: 148,
+    ratingCount: 32,
+    reviews: [],
+    createdAt: '2026-12-19T12:00:00Z'
+  },
+  {
+    id: 'aegis-system-guard',
+    title: 'Aegis System Guard',
+    type: 'software',
+    category: 'أدوات النظام',
+    version: '5.0.1',
+    platform: 'Windows',
+    license: 'مجاني',
+    developer: 'ShieldTech',
+    shortDesc: 'مراقبة أداء الجهاز وتنظيف الملفات المؤقتة وإدارة تطبيقات بدء التشغيل.',
+    description:
+      'حافظ على سرعة جهازك واستقراره مع مراقب حي لحرارة المعالج واستهلاك الذاكرة، وأداة تنظيف آمنة لسجل النظام والملفات الزائدة بضغطة زر.',
+    coverUrl: './assets/cover_aegis.svg',
+    originalFileName: 'Aegis-Guard-5.0.1-x64.msi',
+    fileSize: 28500000,
+    sha256: '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
+    downloads: 15300,
+    ratingSum: 115,
+    ratingCount: 25,
+    reviews: [],
+    createdAt: '2026-12-18T11:10:00Z'
+  },
+  {
+    id: 'streamsync-recorder',
+    title: 'StreamSync Recorder',
+    type: 'software',
+    category: 'الإنتاجية',
+    version: '4.2.0',
+    platform: 'Linux',
+    license: 'مفتوح المصدر',
+    developer: 'OpenMedia',
+    shortDesc: 'تسجيل الشاشة بدقة 4K بمعدل 60 إطار مع بث مباشر منخفض التأخير.',
+    description:
+      'برنامج خفيف لتسجيل الشروحات والألعاب بجودة عالية دون التأثير على أداء النظام، مع دعم فصل مسارات الصوت وتصدير فوري بصيغة MP4 وMKV.',
+    coverUrl: './assets/cover_streamsync.svg',
+    originalFileName: 'StreamSync-4.2.0.AppImage',
+    fileSize: 54200000,
+    sha256: 'ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d',
+    downloads: 9420,
+    ratingSum: 88,
+    ratingCount: 19,
+    reviews: [],
+    createdAt: '2026-12-17T09:00:00Z'
+  }
+];
 
 const els = {
   catalogGrid: document.getElementById('catalogGrid'),
@@ -78,6 +238,12 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+function normalizeCoverUrl(url) {
+  if (!url) return './assets/cover_novacode.svg';
+  if (url.startsWith('/assets/')) return `.${url}`;
+  return url;
+}
+
 function getRating(item) {
   if (!item.ratingCount) return 'جديد';
   return (item.ratingSum / item.ratingCount).toFixed(1);
@@ -103,7 +269,66 @@ function syncCategoryOptions() {
     .join('');
 }
 
+function getStaticCatalog() {
+  try {
+    const saved = localStorage.getItem('raf_static_catalog');
+    if (saved) return JSON.parse(saved);
+  } catch {}
+  localStorage.setItem('raf_static_catalog', JSON.stringify(DEFAULT_STATIC_ITEMS));
+  return [...DEFAULT_STATIC_ITEMS];
+}
+
+function saveStaticCatalog(items) {
+  try {
+    localStorage.setItem('raf_static_catalog', JSON.stringify(items));
+  } catch {}
+}
+
+function filterAndSortItems(allItems) {
+  let items = [...allItems];
+  if (state.type !== 'all') {
+    items = items.filter((i) => i.type === state.type);
+  }
+  if (state.category !== 'all') {
+    items = items.filter((i) => i.category === state.category);
+  }
+  if (state.platform !== 'all') {
+    items = items.filter((i) => i.platform === state.platform);
+  }
+  if (state.search.trim()) {
+    const q = state.search.trim().toLowerCase();
+    items = items.filter(
+      (i) =>
+        i.title.toLowerCase().includes(q) ||
+        i.developer.toLowerCase().includes(q) ||
+        i.category.toLowerCase().includes(q) ||
+        i.shortDesc.toLowerCase().includes(q)
+    );
+  }
+  if (state.sort === 'downloads') {
+    items.sort((a, b) => b.downloads - a.downloads);
+  } else if (state.sort === 'rating') {
+    items.sort((a, b) => {
+      const ra = a.ratingCount ? a.ratingSum / a.ratingCount : 0;
+      const rb = b.ratingCount ? b.ratingSum / b.ratingCount : 0;
+      return rb - ra;
+    });
+  } else {
+    items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+  return items;
+}
+
 async function fetchItems() {
+  if (state.staticMode) {
+    const all = getStaticCatalog();
+    state.items = filterAndSortItems(all);
+    els.statTotalItems.textContent = formatNumber(all.length);
+    els.statTotalDownloads.textContent = formatNumber(all.reduce((acc, i) => acc + i.downloads, 0));
+    renderCatalog();
+    return;
+  }
+
   const params = new URLSearchParams({
     type: state.type,
     platform: state.platform,
@@ -113,7 +338,11 @@ async function fetchItems() {
   });
 
   try {
-    const res = await fetch(`/api/items?${params.toString()}`);
+    const res = await fetch(`./api/items?${params.toString()}`);
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('application/json')) {
+      throw new Error('Static fallback');
+    }
     const data = await res.json();
     state.items = data.items || [];
     if (data.stats) {
@@ -121,9 +350,13 @@ async function fetchItems() {
       els.statTotalDownloads.textContent = formatNumber(data.stats.totalDownloads);
     }
     renderCatalog();
-  } catch (err) {
-    console.error(err);
-    showToast('تعذر تحميل قائمة البرامج والألعاب.');
+  } catch {
+    state.staticMode = true;
+    const all = getStaticCatalog();
+    state.items = filterAndSortItems(all);
+    els.statTotalItems.textContent = formatNumber(all.length);
+    els.statTotalDownloads.textContent = formatNumber(all.reduce((acc, i) => acc + i.downloads, 0));
+    renderCatalog();
   }
 }
 
@@ -139,10 +372,13 @@ function renderCatalog() {
     .map((item) => {
       const typeLabel = item.type === 'game' ? 'لعبة' : 'برنامج';
       const rating = getRating(item);
+      const downloadAttr = state.staticMode
+        ? `href="#" data-static-download="${escapeHtml(item.id)}"`
+        : `href="./api/items/${encodeURIComponent(item.id)}/download" data-download-id="${escapeHtml(item.id)}"`;
       return `
         <article class="item-card">
           <div class="card-media" data-open-id="${escapeHtml(item.id)}">
-            <img src="${escapeHtml(item.coverUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+            <img src="${escapeHtml(normalizeCoverUrl(item.coverUrl))}" alt="${escapeHtml(item.title)}" loading="lazy" />
             <span class="type-badge ${escapeHtml(item.type)}">${typeLabel}</span>
           </div>
           <div class="card-body">
@@ -163,11 +399,7 @@ function renderCatalog() {
               <button type="button" class="btn btn-secondary" data-open-id="${escapeHtml(item.id)}">
                 التفاصيل
               </button>
-              <a
-                href="/api/items/${encodeURIComponent(item.id)}/download"
-                class="btn btn-primary"
-                data-download-id="${escapeHtml(item.id)}"
-              >
+              <a ${downloadAttr} class="btn btn-primary">
                 تحميل
               </a>
             </div>
@@ -176,6 +408,31 @@ function renderCatalog() {
       `;
     })
     .join('');
+}
+
+function triggerStaticDownload(itemId) {
+  const all = getStaticCatalog();
+  const item = all.find((i) => i.id === itemId);
+  if (!item) return;
+
+  item.downloads += 1;
+  saveStaticCatalog(all);
+
+  const content =
+    item.inlineContent ||
+    `${item.title} v${item.version}\nDeveloper: ${item.developer}\nPlatform: ${item.platform}\nSHA-256: ${item.sha256}\n`;
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = item.originalFileName || `${item.id}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  fetchItems();
+  showToast('بدأ التحميل...');
 }
 
 function openDetailsModal(itemId) {
@@ -199,10 +456,14 @@ function openDetailsModal(itemId) {
         .join('')
     : '<p style="color: var(--text-subtle); font-size: 0.9rem;">لا توجد تقييمات بعد. كن أول من يقيّم هذه الحزمة!</p>';
 
+  const downloadAttr = state.staticMode
+    ? `href="#" data-static-download="${escapeHtml(item.id)}"`
+    : `href="./api/items/${encodeURIComponent(item.id)}/download" data-download-id="${escapeHtml(item.id)}"`;
+
   els.detailsTitle.textContent = item.title;
   els.detailsBody.innerHTML = `
     <div class="details-hero">
-      <img class="details-cover" src="${escapeHtml(item.coverUrl)}" alt="${escapeHtml(item.title)}" />
+      <img class="details-cover" src="${escapeHtml(normalizeCoverUrl(item.coverUrl))}" alt="${escapeHtml(item.title)}" />
       <div class="details-info">
         <h3>${escapeHtml(item.title)}</h3>
         <div class="details-dev">بواسطة ${escapeHtml(item.developer)} • ${escapeHtml(item.category)}</div>
@@ -215,10 +476,9 @@ function openDetailsModal(itemId) {
           <div class="spec-cell"><span>التقييم</span><strong>★ ${getRating(item)}</strong></div>
         </div>
         <a
-          href="/api/items/${encodeURIComponent(item.id)}/download"
+          ${downloadAttr}
           class="btn btn-primary"
           style="width: 100%;"
-          data-download-id="${escapeHtml(item.id)}"
         >
           تحميل مباشر (${escapeHtml(item.originalFileName || item.fileName)})
         </a>
@@ -264,11 +524,33 @@ function openDetailsModal(itemId) {
   document.getElementById('reviewForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const author = document.getElementById('reviewAuthor').value;
-    const rating = document.getElementById('reviewRating').value;
+    const rating = Number(document.getElementById('reviewRating').value);
     const comment = document.getElementById('reviewComment').value;
 
+    if (state.staticMode) {
+      const all = getStaticCatalog();
+      const target = all.find((x) => x.id === item.id);
+      if (target) {
+        target.ratingSum += rating;
+        target.ratingCount += 1;
+        target.reviews = target.reviews || [];
+        target.reviews.unshift({
+          id: Date.now().toString(36),
+          author: author.trim() || 'مستخدم',
+          rating,
+          comment: comment.trim(),
+          createdAt: new Date().toISOString()
+        });
+        saveStaticCatalog(all);
+        await fetchItems();
+        openDetailsModal(item.id);
+        showToast('شكراً لك! تم إضافة تقييمك بنجاح.');
+      }
+      return;
+    }
+
     try {
-      const res = await fetch(`/api/items/${encodeURIComponent(item.id)}/reviews`, {
+      const res = await fetch(`./api/items/${encodeURIComponent(item.id)}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ author, rating, comment })
@@ -310,6 +592,14 @@ function handleSelectedFile(file) {
   els.selectedFileBadge.style.display = 'inline-flex';
 }
 
+async function computeBrowserSha256(file) {
+  const buf = await file.arrayBuffer();
+  const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hashBuf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 // Event Listeners
 els.themeToggle.addEventListener('click', toggleTheme);
 els.openUploadBtn.addEventListener('click', openUploadModal);
@@ -327,7 +617,6 @@ els.detailsModal.addEventListener('click', (e) => {
 
 els.itemType.addEventListener('change', syncCategoryOptions);
 
-// Dropzone interactions
 els.dropzone.addEventListener('click', () => els.packageFileInput.click());
 els.packageFileInput.addEventListener('change', (e) => {
   if (e.target.files[0]) handleSelectedFile(e.target.files[0]);
@@ -345,11 +634,54 @@ els.dropzone.addEventListener('drop', (e) => {
   }
 });
 
-// Upload submission with real XHR progress
-els.uploadForm.addEventListener('submit', (e) => {
+els.uploadForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!state.selectedFile) {
     showToast('يرجى اختيار ملف البرنامج أو اللعبة أولاً.');
+    return;
+  }
+
+  if (state.staticMode) {
+    els.submitUploadBtn.disabled = true;
+    els.uploadProgressWrap.classList.add('visible');
+    els.uploadProgressStatus.textContent = 'جاري حساب بصمة SHA-256 وحفظ الحزمة...';
+    els.uploadProgressBar.style.width = '65%';
+    els.uploadProgressPercent.textContent = '65%';
+
+    const sha256 = await computeBrowserSha256(state.selectedFile);
+    const formData = new FormData(els.uploadForm);
+    const type = formData.get('type') === 'game' ? 'game' : 'software';
+    const newItem = {
+      id: `item-${Date.now().toString(36)}`,
+      title: String(formData.get('title') || state.selectedFile.name).trim(),
+      type,
+      category: String(formData.get('category') || 'أدوات النظام'),
+      version: String(formData.get('version') || '1.0.0'),
+      platform: String(formData.get('platform') || 'Windows'),
+      license: String(formData.get('license') || 'مجاني'),
+      developer: String(formData.get('developer') || 'مطور مستقل'),
+      shortDesc: String(formData.get('shortDesc') || 'تم رفع الحزمة وحساب بصمة التحقق بنجاح.'),
+      description: String(formData.get('description') || formData.get('shortDesc') || 'حزمة مرفوعة عبر المنصة.'),
+      coverUrl: type === 'game' ? './assets/cover_cyberdrift.svg' : './assets/cover_novacode.svg',
+      originalFileName: state.selectedFile.name,
+      fileSize: state.selectedFile.size,
+      sha256,
+      downloads: 0,
+      ratingSum: 0,
+      ratingCount: 0,
+      reviews: [],
+      createdAt: new Date().toISOString()
+    };
+
+    const all = getStaticCatalog();
+    all.unshift(newItem);
+    saveStaticCatalog(all);
+
+    els.uploadProgressBar.style.width = '100%';
+    els.uploadProgressPercent.textContent = '100%';
+    closeUploadModal();
+    fetchItems();
+    showToast('تم رفع الحزمة ونشرها بنجاح!');
     return;
   }
 
@@ -361,7 +693,7 @@ els.uploadForm.addEventListener('submit', (e) => {
   els.uploadProgressStatus.textContent = 'جاري الرفع وحساب بصمة التحقق...';
 
   const xhr = new XMLHttpRequest();
-  xhr.open('POST', '/api/items');
+  xhr.open('POST', './api/items');
 
   xhr.upload.onprogress = (event) => {
     if (event.lengthComputable) {
@@ -395,7 +727,6 @@ els.uploadForm.addEventListener('submit', (e) => {
   xhr.send(formData);
 });
 
-// Filtering & Search
 let searchTimer;
 els.searchInput.addEventListener('input', (e) => {
   clearTimeout(searchTimer);
@@ -443,11 +774,17 @@ els.resetFiltersBtn.addEventListener('click', () => {
   fetchItems();
 });
 
-// Delegated clicks for cards & downloads
 document.addEventListener('click', (e) => {
   const openTarget = e.target.closest('[data-open-id]');
   if (openTarget) {
     openDetailsModal(openTarget.dataset.openId);
+    return;
+  }
+
+  const staticDownload = e.target.closest('[data-static-download]');
+  if (staticDownload) {
+    e.preventDefault();
+    triggerStaticDownload(staticDownload.dataset.staticDownload);
     return;
   }
 
@@ -458,7 +795,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Initialize
 initTheme();
 syncCategoryOptions();
 fetchItems();
