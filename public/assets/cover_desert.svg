@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="desertSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="60%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#desertSky)"/>
+  <circle cx="470" cy="105" r="46" fill="#FFFBEB" opacity="0.9"/>
+  <!-- Distant Dunes -->
+  <path d="M0,240 Q160,170 320,235 T640,220 L640,360 L0,360 Z" fill="#D97706" opacity="0.65"/>
+  <!-- Citadel Silhouette -->
+  <g fill="#78350F">
+    <rect x="230" y="155" width="44" height="90"/>
+    <path d="M230,155 Q252,125 274,155 Z"/>
+    <rect x="282" y="175" width="84" height="70"/>
+    <path d="M300,175 Q324,132 348,175 Z"/>
+    <rect x="374" y="160" width="38" height="85"/>
+    <path d="M374,160 Q393,132 412,160 Z"/>
+  </g>
+  <!-- Foreground Oasis & Dunes -->
+  <path d="M0,275 Q180,225 360,280 T640,260 L640,360 L0,360 Z" fill="#B45309"/>
+  <ellipse cx="185" cy="306" rx="105" ry="20" fill="#0D9488"/>
+  <path d="M0,315 Q240,285 450,325 T640,300 L640,360 L0,360 Z" fill="#92400E"/>
+</svg>

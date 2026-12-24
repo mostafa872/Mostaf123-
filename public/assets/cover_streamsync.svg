@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18181B"/>
+      <stop offset="100%" stop-color="#27272A"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg6)"/>
+  <circle cx="320" cy="180" r="105" fill="#0D9488" opacity="0.14"/>
+  <!-- Recording Lens -->
+  <circle cx="320" cy="180" r="76" fill="#09090B" stroke="#3F3F46" stroke-width="4"/>
+  <circle cx="320" cy="180" r="54" fill="#18181B" stroke="#0D9488" stroke-width="3"/>
+  <circle cx="320" cy="180" r="22" fill="#EF4444"/>
+  <!-- Audio Wave Bars -->
+  <rect x="120" y="160" width="10" height="40" rx="5" fill="#2DD4BF" opacity="0.8"/>
+  <rect x="142" y="140" width="10" height="80" rx="5" fill="#2DD4BF" opacity="0.9"/>
+  <rect x="164" y="152" width="10" height="56" rx="5" fill="#2DD4BF" opacity="0.7"/>
+  <rect x="466" y="152" width="10" height="56" rx="5" fill="#2DD4BF" opacity="0.7"/>
+  <rect x="488" y="140" width="10" height="80" rx="5" fill="#2DD4BF" opacity="0.9"/>
+  <rect x="510" y="160" width="10" height="40" rx="5" fill="#2DD4BF" opacity="0.8"/>
+</svg>

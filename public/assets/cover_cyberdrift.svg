@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="65%" stop-color="#1F2937"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <!-- Horizon Sun -->
+  <circle cx="320" cy="185" r="88" fill="url(#sun)" opacity="0.9"/>
+  <rect x="210" y="196" width="220" height="6" fill="#18212F"/>
+  <rect x="210" y="210" width="220" height="8" fill="#18212F"/>
+  <rect x="210" y="226" width="220" height="10" fill="#18212F"/>
+  <!-- Mountains -->
+  <polygon points="0,230 110,145 210,230" fill="#0F172A"/>
+  <polygon points="150,230 270,165 380,230" fill="#131C2E"/>
+  <polygon points="360,230 500,138 640,230" fill="#0F172A"/>
+  <!-- Highway -->
+  <polygon points="0,230 640,230 640,360 0,360" fill="url(#road)"/>
+  <polygon points="270,230 370,230 540,360 100,360" fill="#111827"/>
+  <!-- Road lines -->
+  <polygon points="316,238 324,238 328,266 312,266" fill="#F59E0B" opacity="0.8"/>
+  <polygon points="313,286 327,286 333,330 307,330" fill="#F59E0B" opacity="0.9"/>
+  <!-- Stylized Sports Car Silhouette -->
+  <g transform="translate(215, 238)">
+    <path d="M22,42 L45,16 L138,16 L176,38 L196,42 L196,58 L12,58 Z" fill="#0D9488"/>
+    <path d="M55,19 L132,19 L158,36 L44,36 Z" fill="#0F172A"/>
+    <circle cx="52" cy="58" r="14" fill="#090D16" stroke="#94A3B8" stroke-width="3"/>
+    <circle cx="156" cy="58" r="14" fill="#090D16" stroke="#94A3B8" stroke-width="3"/>
+    <rect x="18" y="42" width="16" height="6" rx="3" fill="#FBBF24"/>
+    <rect x="178" y="42" width="16" height="6" rx="3" fill="#EF4444"/>
+  </g>
+</svg>

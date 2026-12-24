@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="540" cy="60" r="140" fill="#0D9488" opacity="0.12"/>
+  <circle cx="100" cy="310" r="120" fill="#14B8A6" opacity="0.08"/>
+  <!-- Editor Window -->
+  <rect x="88" y="54" width="464" height="252" rx="14" fill="#0B1120" stroke="#334155" stroke-width="1.5"/>
+  <rect x="88" y="54" width="464" height="36" rx="14" fill="#162032"/>
+  <rect x="88" y="76" width="464" height="14" fill="#162032"/>
+  <circle cx="114" cy="72" r="5" fill="#F87171" opacity="0.8"/>
+  <circle cx="132" cy="72" r="5" fill="#FBBF24" opacity="0.8"/>
+  <circle cx="150" cy="72" r="5" fill="#34D399" opacity="0.8"/>
+  <!-- Code lines -->
+  <rect x="118" y="114" width="96" height="10" rx="5" fill="#2DD4BF"/>
+  <rect x="226" y="114" width="140" height="10" rx="5" fill="#475569"/>
+  <rect x="142" y="140" width="180" height="10" rx="5" fill="#38BDF8" opacity="0.85"/>
+  <rect x="334" y="140" width="90" height="10" rx="5" fill="#334155"/>
+  <rect x="142" y="166" width="120" height="10" rx="5" fill="#F59E0B" opacity="0.85"/>
+  <rect x="274" y="166" width="160" height="10" rx="5" fill="#475569"/>
+  <rect x="142" y="192" width="210" height="10" rx="5" fill="#14B8A6" opacity="0.7"/>
+  <rect x="118" y="218" width="76" height="10" rx="5" fill="#2DD4BF"/>
+  <rect x="118" y="252" width="280" height="10" rx="5" fill="#1E293B"/>
+  <!-- Floating badge -->
+  <rect x="444" y="212" width="82" height="68" rx="12" fill="url(#accent)" opacity="0.95"/>
+  <path d="M472 246 L462 238 L472 230 M498 230 L508 238 L498 246 M489 226 L481 250" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
