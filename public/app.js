@@ -250,7 +250,7 @@ function getRating(item) {
 }
 
 function initTheme() {
-  const saved = localStorage.getItem('raf_theme') || 'light';
+  const saved = localStorage.getItem('novaapp_theme') || 'light';
   document.documentElement.setAttribute('data-theme', saved);
 }
 
@@ -258,7 +258,7 @@ function toggleTheme() {
   const current = document.documentElement.getAttribute('data-theme') || 'light';
   const next = current === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('raf_theme', next);
+  localStorage.setItem('novaapp_theme', next);
 }
 
 function syncCategoryOptions() {
