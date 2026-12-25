@@ -8,6 +8,7 @@ var stadium: StadiumBuilder
 var ball: BallController
 var camera_rig: CameraRig
 var hud: MatchHUD
+var touch_controls: TouchControls
 
 var home_team: Dictionary
 var away_team: Dictionary
@@ -65,6 +66,21 @@ func _ready() -> void:
 	hud.rematch_pressed.connect(func(): SceneRouter.start_match(SceneRouter.next_match_config))
 	hud.main_menu_pressed.connect(func(): SceneRouter.go_main_menu())
 	hud.switch_camera_pressed.connect(_cycle_camera)
+
+	touch_controls = TouchControls.new()
+	add_child(touch_controls)
+	touch_controls.pass_pressed.connect(func():
+		if active_human_player: active_human_player.trigger_touch_pass()
+	)
+	touch_controls.through_pressed.connect(func():
+		if active_human_player: active_human_player.trigger_touch_through()
+	)
+	touch_controls.tackle_pressed.connect(func():
+		if active_human_player: active_human_player.trigger_touch_tackle()
+	)
+	touch_controls.switch_pressed.connect(_select_best_human_player)
+	for p in home_players:
+		p.touch_controls = touch_controls
 
 	AudioManager.start_crowd()
 	AudioManager.play_sfx("whistle")
