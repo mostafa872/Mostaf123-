@@ -117,7 +117,7 @@ func _input(event: InputEvent) -> void:
 			if joy_draw:
 				joy_draw.queue_redraw()
 	elif event is InputEventScreenDrag and event.index == joy_touch_id:
-		var delta := event.position - joy_center
+		var delta: Vector2 = event.position - joy_center
 		if delta.length() > joy_radius:
 			delta = delta.normalized() * joy_radius
 		joy_knob_offset = delta

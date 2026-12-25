@@ -75,7 +75,7 @@ func _ready() -> void:
 	for act in ["pass_ball", "shoot", "through_ball", "tackle", "sprint", "switch_player", "switch_camera"]:
 		kgrid.add_child(ThemeFactory.make_label(act.to_upper().replace("_", " "), 14, ThemeFactory.TEXT_WHITE))
 		var b := ThemeFactory.make_button(_current_key_label(act), Vector2(180, 32))
-		var act_name := act
+		var act_name: String = str(act)
 		b.pressed.connect(func():
 			rebinding_action = act_name
 			b.text = LocalizationManager.tr_key("lbl_press_key")

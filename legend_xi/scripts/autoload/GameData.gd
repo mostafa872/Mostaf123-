@@ -266,7 +266,7 @@ func _apply_saved_customs() -> void:
 	for cp in customs:
 		var team := get_team(str(cp.get("team_id", "cairo_crown")))
 		if not team.is_empty():
-			var idx := clamp(int(cp.get("slot_index", 10)), 0, 10)
+			var idx: int = clampi(int(cp.get("slot_index", 10)), 0, 10)
 			team["players"][idx] = {
 				"id": str(cp.get("id", "custom_%d" % idx)),
 				"name": str(cp.get("name", "Custom Legend")),

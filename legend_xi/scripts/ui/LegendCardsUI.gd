@@ -47,7 +47,7 @@ func _ready() -> void:
 	filters.add_theme_constant_override("separation", 8)
 	root_v.add_child(filters)
 	for r in ["ALL", "Common", "Rare", "Epic", "Legendary", "Icon"]:
-		var rname := r
+		var rname: String = str(r)
 		var b := ThemeFactory.make_button(r.to_upper(), Vector2(110, 34))
 		b.pressed.connect(func():
 			filter_rarity = rname
