@@ -1,0 +1,35 @@
+name: Export LEGEND XI (Windows 64-bit)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/legend-xi-godot4
+    paths:
+      - 'legend_xi/**'
+
+jobs:
+  export-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Export Godot 4 Windows build
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Build LEGEND_XI.exe
+        working-directory: legend_xi
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-release "Windows Desktop" "build/LEGEND_XI.exe"
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LEGEND_XI_Windows_x64
+          path: legend_xi/build/
