@@ -45,6 +45,13 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
+  fileFilter: (req, file, cb) => {
+    // Covers are served from this site, so allow raster images only
+    if (file.fieldname === 'cover' && !/\.(png|jpe?g|gif|webp)$/i.test(file.originalname)) {
+      return cb(new Error('صورة الغلاف يجب أن تكون PNG أو JPG أو GIF أو WEBP.'));
+    }
+    cb(null, true);
+  },
   limits: {
     fileSize: 500 * 1024 * 1024 // 500 MB
   }
@@ -333,9 +340,27 @@ app.get('/api/items', (req, res) => {
   });
 });
 
+// Owner-only uploads: the password lives in the OWNER_KEY environment variable
+const hashKey = (value) => crypto.createHash('sha256').update(value).digest();
+
+function requireOwner(req, res, next) {
+  const ownerKey = process.env.OWNER_KEY;
+  let sent = '';
+  try {
+    sent = decodeURIComponent(req.get('x-owner-key') || '');
+  } catch {}
+  if (!ownerKey || !sent || !crypto.timingSafeEqual(hashKey(sent), hashKey(ownerKey))) {
+    return res.status(403).json({ error: 'الرفع متاح لمالك الموقع فقط.' });
+  }
+  next();
+}
+
+app.get('/api/owner', requireOwner, (req, res) => res.json({ owner: true }));
+
 // API: Upload new software or game
 app.post(
   '/api/items',
+  requireOwner, // must run before multer so nothing is saved for others
   upload.fields([
     { name: 'packageFile', maxCount: 1 },
     { name: 'cover', maxCount: 1 }
@@ -439,10 +464,10 @@ app.get('/api/items/:id/download', (req, res) => {
 
 // API: Add review / rating
 app.post('/api/items/:id/reviews', (req, res) => {
-  const { author, rating, comment } = req.body;
+  const { author, rating, comment } = req.body || {};
   const numRating = Number(rating);
 
-  if (!numRating || numRating < 1 || numRating > 5) {
+  if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
     return res.status(400).json({ error: 'يرجى اختيار تقييم من 1 إلى 5 نجوم.' });
   }
 
@@ -467,6 +492,12 @@ app.post('/api/items/:id/reviews', (req, res) => {
 
   writeCatalog(catalog);
   res.status(201).json({ item });
+});
+
+// Return upload errors as JSON so the page can show them
+app.use((err, req, res, next) => {
+  const message = err.code === 'LIMIT_FILE_SIZE' ? 'حجم الملف أكبر من 500 ميجابايت.' : err.message;
+  res.status(400).json({ error: message });
 });
 
 app.listen(PORT, () => {
