@@ -235,7 +235,7 @@ function formatNumber(num) {
 function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str ?? '';
-  return div.innerHTML;
+  return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function normalizeCoverUrl(url) {
@@ -250,7 +250,7 @@ function getRating(item) {
 }
 
 function initTheme() {
-  const saved = localStorage.getItem('raf_theme') || 'light';
+  const saved = localStorage.getItem('raf_theme') || 'dark';
   document.documentElement.setAttribute('data-theme', saved);
 }
 
@@ -282,6 +282,22 @@ function saveStaticCatalog(items) {
   try {
     localStorage.setItem('raf_static_catalog', JSON.stringify(items));
   } catch {}
+}
+
+// Static mode (GitHub Pages): keep uploaded files in this browser only
+function fileStore(mode, run) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('raf_files', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('files');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('files', mode);
+      const req = run(tx.objectStore('files'));
+      tx.oncomplete = () => { db.close(); resolve(req.result); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  });
 }
 
 function filterAndSortItems(allItems) {
@@ -377,32 +393,13 @@ function renderCatalog() {
         : `href="./api/items/${encodeURIComponent(item.id)}/download" data-download-id="${escapeHtml(item.id)}"`;
       return `
         <article class="item-card">
-          <div class="card-media" data-open-id="${escapeHtml(item.id)}">
-            <img src="${escapeHtml(normalizeCoverUrl(item.coverUrl))}" alt="${escapeHtml(item.title)}" loading="lazy" />
-            <span class="type-badge ${escapeHtml(item.type)}">${typeLabel}</span>
-          </div>
-          <div class="card-body">
-            <div class="card-top">
-              <h3 class="card-title" data-open-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h3>
-              <span class="version-tag">v${escapeHtml(item.version)}</span>
-            </div>
-            <div class="card-meta-sub">
-              ${escapeHtml(item.developer)} • ${escapeHtml(item.category)}
-            </div>
-            <p class="card-desc">${escapeHtml(item.shortDesc)}</p>
-            <div class="card-specs">
-              <span>${escapeHtml(item.platform)} • ${formatBytes(item.fileSize)}</span>
-              <span class="rating-pill">★ ${rating}</span>
-              <span>⬇ ${formatNumber(item.downloads)}</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="btn btn-secondary" data-open-id="${escapeHtml(item.id)}">
-                التفاصيل
-              </button>
-              <a ${downloadAttr} class="btn btn-primary">
-                تحميل
-              </a>
-            </div>
+          <button type="button" class="card-media" data-open-id="${escapeHtml(item.id)}" aria-label="تفاصيل ${escapeHtml(item.title)}">
+            <img src="${escapeHtml(normalizeCoverUrl(item.coverUrl))}" alt="" loading="lazy" data-open-id="${escapeHtml(item.id)}" />
+            <span class="type-badge">${typeLabel} • ★ ${rating}</span>
+          </button>
+          <div class="card-row">
+            <h3 class="card-title" data-open-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h3>
+            <a ${downloadAttr} class="play-btn" aria-label="تحميل ${escapeHtml(item.title)}" title="تحميل">⬇</a>
           </div>
         </article>
       `;
@@ -410,26 +407,41 @@ function renderCatalog() {
     .join('');
 }
 
-function triggerStaticDownload(itemId) {
+async function triggerStaticDownload(itemId) {
   const all = getStaticCatalog();
   const item = all.find((i) => i.id === itemId);
   if (!item) return;
 
+  let blob = null;
+  let fileName = item.originalFileName || item.id;
+  if (item.uploaded) {
+    try {
+      blob = await fileStore('readonly', (store) => store.get(item.id));
+    } catch {}
+    if (!blob) {
+      showToast('الملف غير محفوظ في هذا المتصفح.');
+      return;
+    }
+  } else {
+    // Sample items have no real package: don't disguise text as .zip/.exe
+    blob = new Blob(
+      [`ملف تجريبي (لا يحتوي على برنامج حقيقي)\n${item.title} v${item.version}\n`],
+      { type: 'text/plain;charset=utf-8' }
+    );
+    fileName = `${item.id}-sample.txt`;
+  }
+
   item.downloads += 1;
   saveStaticCatalog(all);
 
-  const content =
-    item.inlineContent ||
-    `${item.title} v${item.version}\nDeveloper: ${item.developer}\nPlatform: ${item.platform}\nSHA-256: ${item.sha256}\n`;
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = item.originalFileName || `${item.id}.txt`;
+  a.download = fileName;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 
   fetchItems();
   showToast('بدأ التحميل...');
@@ -570,6 +582,32 @@ function openDetailsModal(itemId) {
   els.detailsModal.classList.add('open');
 }
 
+// Upload buttons stay hidden unless the server accepts the owner password.
+// The owner signs in by opening the site with #owner at the end of the address.
+async function checkOwner() {
+  let key = sessionStorage.getItem('raf_owner_key');
+  if (!key && location.hash === '#owner') {
+    key = prompt('كلمة سر المالك:');
+  }
+  if (!key) return;
+
+  try {
+    const res = await fetch('./api/owner', { headers: { 'x-owner-key': encodeURIComponent(key) } });
+    const data = await res.json();
+    if (!res.ok || !data.owner) throw new Error('denied');
+    sessionStorage.setItem('raf_owner_key', key);
+    els.openUploadBtn.style.display = '';
+    els.heroUploadBtn.style.display = '';
+    showToast('تم الدخول كمالك.');
+  } catch {
+    sessionStorage.removeItem('raf_owner_key');
+    showToast('تعذر الدخول كمالك.');
+  }
+}
+
+window.addEventListener('hashchange', checkOwner);
+checkOwner();
+
 function openUploadModal() {
   els.uploadModal.classList.add('open');
   syncCategoryOptions();
@@ -670,8 +708,18 @@ els.uploadForm.addEventListener('submit', async (e) => {
       ratingSum: 0,
       ratingCount: 0,
       reviews: [],
+      uploaded: true,
       createdAt: new Date().toISOString()
     };
+
+    try {
+      await fileStore('readwrite', (store) => store.put(state.selectedFile, newItem.id));
+    } catch {
+      els.submitUploadBtn.disabled = false;
+      els.uploadProgressWrap.classList.remove('visible');
+      showToast('تعذر حفظ الملف في المتصفح.');
+      return;
+    }
 
     const all = getStaticCatalog();
     all.unshift(newItem);
@@ -681,7 +729,7 @@ els.uploadForm.addEventListener('submit', async (e) => {
     els.uploadProgressPercent.textContent = '100%';
     closeUploadModal();
     fetchItems();
-    showToast('تم رفع الحزمة ونشرها بنجاح!');
+    showToast('تم حفظ الحزمة في هذا المتصفح فقط.');
     return;
   }
 
@@ -694,6 +742,7 @@ els.uploadForm.addEventListener('submit', async (e) => {
 
   const xhr = new XMLHttpRequest();
   xhr.open('POST', './api/items');
+  xhr.setRequestHeader('x-owner-key', encodeURIComponent(sessionStorage.getItem('raf_owner_key') || ''));
 
   xhr.upload.onprogress = (event) => {
     if (event.lengthComputable) {
@@ -794,6 +843,23 @@ document.addEventListener('click', (e) => {
     showToast('بدأ التحميل...');
   }
 });
+
+// Category pills, built from the (now hidden) category list
+const pills = document.getElementById('categoryPills');
+function drawPills() {
+  pills.innerHTML = [...els.categoryFilter.options]
+    .map((o) => `<button type="button" class="pill${o.value === state.category ? ' active' : ''}" data-cat="${escapeHtml(o.value)}">${escapeHtml(o.text)}</button>`)
+    .join('');
+}
+pills.addEventListener('click', (e) => {
+  const pill = e.target.closest('[data-cat]');
+  if (!pill) return;
+  els.categoryFilter.value = pill.dataset.cat;
+  els.categoryFilter.dispatchEvent(new Event('change'));
+  drawPills();
+});
+els.resetFiltersBtn.addEventListener('click', () => setTimeout(drawPills));
+drawPills();
 
 initTheme();
 syncCategoryOptions();

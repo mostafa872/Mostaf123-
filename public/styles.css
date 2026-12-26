@@ -892,3 +892,31 @@ textarea {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Theme: deep navy with a blue-to-purple accent, tall cover cards */
+[data-theme="dark"] {
+  --bg: #0a0f1c; --surface: #161d2d; --surface-muted: #1f2739;
+  --border: #252e42; --border-strong: #364158;
+  --accent: #6d6ff5; --accent-hover: #8b7cf8; --accent-soft: rgba(139, 92, 246, 0.16);
+}
+[data-theme="dark"] body { background: linear-gradient(160deg, #070b16, #131a2b 50%, #050814) fixed; }
+.btn-primary, .btn-primary:hover { background: linear-gradient(90deg, #3b82f6, #a855f7); color: #fff; border-color: transparent; }
+.brand-title { background: linear-gradient(90deg, #60a5fa, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero, #categoryFilter { display: none; }
+.category-pills { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 22px; }
+.pill { flex: none; padding: 7px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font: inherit; cursor: pointer; }
+.pill.active { background: linear-gradient(90deg, #3b82f6, #a855f7); color: #fff; border-color: transparent; }
+.catalog-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; }
+.item-card, .item-card:hover { background: none; border: 0; box-shadow: none; overflow: visible; min-width: 0; }
+.card-media { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; height: auto; padding: 0; overflow: hidden; cursor: pointer; border-radius: 14px; border: 1px solid #2b4a7c; background: #132244; }
+.item-card:nth-child(5n+2) .card-media { background: #2a1d4a; border-color: #523a82; }
+.item-card:nth-child(5n+3) .card-media { background: #3a2a1f; border-color: #735430; }
+.item-card:nth-child(5n+4) .card-media { background: #12352c; border-color: #27604a; }
+.item-card:nth-child(5n) .card-media { background: #3a1a36; border-color: #6c3563; }
+.card-media img { width: 100%; height: 100%; object-fit: contain; }
+.card-media .type-badge { position: absolute; top: auto; bottom: 10px; inset-inline: 10px; background: rgba(5, 8, 20, 0.7); color: #fff; text-align: center; }
+.card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; }
+.card-row .card-title { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+.play-btn { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-muted); color: var(--text); text-decoration: none; }
+.play-btn:hover { background: linear-gradient(90deg, #3b82f6, #a855f7); color: #fff; }
+@media (max-width: 500px) { .catalog-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
